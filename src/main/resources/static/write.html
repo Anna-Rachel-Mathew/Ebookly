@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write - E-Book Maker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Write a Book</h1>
+  <nav>
+    <a href="/library.html">Library</a>
+  </nav>
+</header>
+<main class="container">
+  <div class="card">
+    <form id="bookForm">
+      <div class="form-field">
+        <label>Title</label>
+        <input type="text" name="title" required />
+      </div>
+      <div class="form-field">
+        <label>Description</label>
+        <textarea name="description" rows="3"></textarea>
+      </div>
+      <div class="form-field">
+        <label>Pages (one per line)</label>
+        <textarea name="pages" rows="10" placeholder="Write your story... Use blank line between pages"></textarea>
+      </div>
+      <button class="btn" type="submit">Publish</button>
+    </form>
+  </div>
+</main>
+<script src="/utils.js"></script>
+<script>
+  const form = document.getElementById('bookForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const title = fd.get('title');
+    const description = fd.get('description');
+    const raw = (fd.get('pages')||'').toString();
+    const pages = raw.split(/\n\n+/).map(s=>s.trim()).filter(Boolean);
+    try{
+      const res = await fetch('/api/books', {method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({title, description, pages})});
+      if(!res.ok){
+        const t = await res.json().catch(()=>({error:'failed'}));
+        alert('Failed: '+(t.error||res.status));
+        return;
+      }
+      const id = await res.json();
+      location.href = '/read.html?id='+id;
+    }catch(err){
+      alert('Error: '+err.message);
+    }
+  });
+</script>
+</body>
+</html>

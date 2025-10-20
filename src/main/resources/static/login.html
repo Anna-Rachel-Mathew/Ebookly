@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - E-Book Maker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Login</h1>
+  <nav>
+    <a href="/index.html">Home</a>
+    <a href="/register.html">Register</a>
+  </nav>
+</header>
+<main class="container">
+  <div class="card">
+    <form id="loginForm">
+      <div class="form-field">
+        <label>Username</label>
+        <input type="text" name="username" required />
+      </div>
+      <div class="form-field">
+        <label>Password</label>
+        <input type="password" name="password" required />
+      </div>
+      <button class="btn" type="submit">Login</button>
+    </form>
+  </div>
+</main>
+<script src="/utils.js"></script>
+<script>
+  const form = document.getElementById('loginForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    if (res.ok) {
+      location.href = '/library.html';
+    } else {
+      alert('Login failed');
+    }
+  });
+</script>
+</body>
+</html>

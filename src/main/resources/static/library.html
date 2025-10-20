@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library - E-Book Maker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Library</h1>
+  <nav>
+    <a href="/write.html">Write</a>
+    <a href="/login.html">Login</a>
+    <a href="/register.html">Register</a>
+  </nav>
+</header>
+<main class="container">
+  <div id="list" class="grid cols-2"></div>
+</main>
+<script src="/utils.js"></script>
+<script>
+  async function load(){
+    try{
+      const books = await apiGet('/api/books');
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      books.forEach(b=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${b.title}</h3><p>${b.description||''}</p><p><em>${b.authorDisplayName||''}</em></p><p><a class="btn secondary" href="/read.html?id=${b.id}">Read</a></p>`;
+        list.appendChild(card);
+      });
+    }catch(e){
+      alert('Failed to load books');
+    }
+  }
+  load();
+</script>
+</body>
+</html>
