@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Read - E-Book Maker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Reader</h1>
+  <nav>
+    <a href="/library.html">Library</a>
+  </nav>
+</header>
+<main class="container">
+  <div class="reader-controls">
+    <button id="prevBtn" class="btn secondary">Prev</button>
+    <button id="nextBtn" class="btn">Next</button>
+  </div>
+  <div class="book" id="book">
+    <div class="book-binding"></div>
+    <!-- pages injected here -->
+  </div>
+</main>
+<script>
+  function qs(k){ return new URLSearchParams(location.search).get(k); }
+  let pages = [];
+  let current = 0; // current left page index (0-based)
+
+  async function load(){
+    const id = qs('id');
+    const res = await fetch(`/api/books/${id}/pages`);
+    if(!res.ok){ alert('Failed to load pages'); return; }
+    pages = await res.json();
+    render();
+  }
+
+  function render(){
+    const book = document.getElementById('book');
+    book.querySelectorAll('.page').forEach(p=>p.remove());
+
+    const leftIdx = current;
+    const rightIdx = current + 1;
+
+    const left = createPage(pages[leftIdx]?.content || '');
+    left.classList.add('left');
+    const right = createPage(pages[rightIdx]?.content || '');
+    right.classList.add('right');
+
+    book.appendChild(left);
+    book.appendChild(right);
+  }
+
+  function createPage(text){
+    const el = document.createElement('div');
+    el.className = 'page page-turn';
+    const inner = document.createElement('div');
+    inner.className = 'content';
+    inner.textContent = text;
+    el.appendChild(inner);
+    return el;
+  }
+
+  function next(){
+    if(current + 2 < pages.length){
+      animateTurn('next');
+      current += 2;
+    }
+  }
+  function prev(){
+    if(current - 2 >= 0){
+      animateTurn('prev');
+      current -= 2;
+    }
+  }
+
+  function animateTurn(dir){
+    const book = document.getElementById('book');
+    const left = book.querySelector('.page.left');
+    const right = book.querySelector('.page.right');
+
+    if(dir==='next'){
+      // flip right page to left
+      right.classList.add('is-flipped');
+      setTimeout(render, 800);
+    } else {
+      // flip left page back
+      left.classList.add('is-flipped');
+      setTimeout(render, 800);
+    }
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  load();
+</script>
+</body>
+</html>
